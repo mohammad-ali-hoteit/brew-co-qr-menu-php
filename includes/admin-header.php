@@ -5,6 +5,7 @@ declare(strict_types=1);
 $pageTitle = $pageTitle ?? 'Admin';
 $activePage = $activePage ?? '';
 
+$flash = getFlash();
 ?>
 
 <!DOCTYPE html>
@@ -53,5 +54,13 @@ $activePage = $activePage ?? '';
                 <h1><?= e($pageTitle) ?></h1>
             </header>
             <main class="admin-content">
+            <?php if ($flash !== null):
+                $flashClass = $flash['type'] === 'error' ? 'flash-error' : 'flash-success'; ?>
+
+                <div class="flash <?= $flashClass ?>" role="alert">
+                    <?= e($flash['message']) ?>
+                </div>
+
+            <?php endif ?>
 
     

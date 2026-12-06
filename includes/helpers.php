@@ -15,3 +15,57 @@ function renderCategoryIcon(string $iconKey): string {
 
     return $icons[$iconKey] ?? $icons['coffee'];
 }
+
+function ensureSessionStarted(): void {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+}
+
+function generateCsrfToken(): string {
+    ensureSessionStarted();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return (string) $_SESSION['csrf_token'];
+} 
+
+function verifyCsrfToken(?string $token): bool {
+    ensureSessionStarted();
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+
+    if ($token === null || $token === '' || 
+        !is_string($sessionToken) || 
+        $sessionToken === '') {
+
+            return false;
+    }
+
+    return hash_equals($sessionToken, $token);
+}
+
+function setFlash(string $type, string $message): void {
+    ensureSessionStarted();
+
+    $_SESSION['flash'] = [
+        'type' => $type,
+        'message' => $message,
+    ];
+}
+
+function getFlash(): ?array {
+    ensureSessionStarted();
+
+    if (empty($_SESSION['flash']) || !is_array($_SESSION['flash'])) {
+        return null;
+    }
+
+    $flash = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+function redirect(string $path): never {
+    header('Location: ' . $path);
+    exit;
+}
