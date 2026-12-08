@@ -69,3 +69,89 @@ function redirect(string $path): never {
     header('Location: ' . $path);
     exit;
 }
+
+
+function uploadItemImage(array $file): array {
+
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+    if ($errorCode === UPLOAD_ERR_NO_FILE) {
+        return [false, 'Please select an image to upload.'];
+    }
+
+    if ($errorCode === UPLOAD_ERR_INI_SIZE || $errorCode === UPLOAD_ERR_FORM_SIZE) {
+        return [false, 'Image is too large. Maximum size is 2 MB.'];
+    }
+
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        return [false, 'Image upload failed. Please try again.'];
+    }
+
+
+    $tmpName = (string) ($file['tmp_name'] ?? '');
+    $fileSize = (int) ($file['size'] ?? 0);
+    
+    if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+        return [false, 'Invalid uploaded file.'];
+    }
+
+    if ($fileSize <= 0 || $fileSize > 2 * 1024 * 1024) {
+        return [false, 'Image must be 2 MB or smaller.'];
+    }
+
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo !== false ? (string) finfo_file($finfo, $tmpName) : '';
+
+    if ($finfo !== false) {
+        finfo_close($finfo);
+    }
+
+    $allowedMimes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    if (!isset($allowedMimes[$mimeType])) {
+        return [false, 'Only JPG, PNG, and WEBP images are allowed.'];
+    }
+
+    $uploadDir = __DIR__ . '/../assets/uploads';
+
+    if (!is_dir($uploadDir)) { 
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $filename = 'item_' . bin2hex(random_bytes(8)) . '.' . $allowedMimes[$mimeType];
+    $destination = $uploadDir . '/' . $filename;
+
+    if (!move_uploaded_file($tmpName, $destination)) {
+        return [false, 'Could not save uploaded image.'];
+    }
+
+    return [true, 'assets/uploads/' . $filename];
+}
+
+function deleteUploadedImage(string $imagePath): void {
+    $normalized = str_replace('\\', '/', trim($imagePath));
+
+    if (!str_starts_with($normalized, 'assets/uploads/')) {
+        return;
+    }
+
+    $filename = basename($normalized);
+
+    if (
+        $filename === '' ||
+        $filename === '.gitkeep' ||
+        $normalized !== 'assets/uploads/' . $filename) {
+            return;
+    }
+
+    $fullPath = __DIR__ . '/../assets/uploads/' . $filename;
+
+    if (is_file($fullPath)) {
+        @unlink($fullPath);
+    }
+}
