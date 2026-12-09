@@ -108,10 +108,35 @@ a {
     background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
     padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .admin-topbar h1 {
     font-size: 1.35rem;
+}
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-user form {
+    margin: 0;
+}
+
+.topbar-user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.topbar-user-name:hover {
+    color: var(--color-primary);
 }
 
 .admin-content {
@@ -378,6 +403,18 @@ textarea.form-control {
     color: var(--color-muted);
 }
 
+.form-divider {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 4px 0;
+}
+
+.admin-form .form-section-title {
+    font-size: 1rem;
+    color: var(--color-primary);
+    margin-bottom: 0;
+}
+
 .checkbox-label {
     display: inline-flex;
     align-items: center;
@@ -457,6 +494,59 @@ textarea.form-control {
     object-fit: cover;
     border-radius: var(--radius-thumb);
     border: 1px solid var(--color-border);
+}
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 28px;
+}
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    margin-bottom: 24px;
+}
+
+.auth-brand svg {
+    color: var(--color-accent);
+}
+
+.auth-brand h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.auth-brand p {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+.auth-submit {
+    width: 100%;
+}
+
+.auth-footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--color-muted);
+}
+
+.auth-footer a:hover {
+    color: var(--color-primary);
 }
 
 @media (min-width: 768px) {

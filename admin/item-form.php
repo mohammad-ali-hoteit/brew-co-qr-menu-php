@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
+requireAdminAuth();
+
 $categories = $pdo->query(
     'SELECT id, name, is_active
      FROM categories 

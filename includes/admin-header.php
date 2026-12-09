@@ -6,6 +6,9 @@ $pageTitle = $pageTitle ?? 'Admin';
 $activePage = $activePage ?? '';
 
 $flash = getFlash();
+
+$loggedInAdmin = currentAdmin();
+$logoutCsrfToken = generateCsrfToken();
 ?>
 
 <!DOCTYPE html>
@@ -41,6 +44,12 @@ $flash = getFlash();
                 class="nav-link <?= $activePage === 'items' ? 'is-active' : '' ?>">
                         Items
                 </a>
+
+                <a href="/admin/profile.php"
+                class="nav-link <?= $activePage === 'profile' ? 'is-active' : '' ?>">
+                    Edit Profile
+                </a>
+
                 <a href="/index.php"
                 class="nav-link nav-link-external" 
                 target="_blank" 
@@ -52,6 +61,19 @@ $flash = getFlash();
         <div class="admin-main">
             <header class="admin-topbar">
                 <h1><?= e($pageTitle) ?></h1>
+                <?php if($loggedInAdmin !== null): ?>
+                    <div class="topbar-user">
+                        <a href="/admin/profile.php" class="topbar-user-name">
+                            <?= e((string) $loggedInAdmin['name']) ?>
+                        </a>
+                        <form method="post" action="/admin/logout.php">
+                            <input type="hidden" name="csrf_token" value="<?= e($logoutCsrfToken) ?>">
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                <?php endif ?>
             </header>
             <main class="admin-content">
             <?php if ($flash !== null):

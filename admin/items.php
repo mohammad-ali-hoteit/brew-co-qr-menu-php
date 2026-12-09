@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
+requireAdminAuth();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $filterCategoryId = (int) ($_POST['filter_category_id'] ?? 0);

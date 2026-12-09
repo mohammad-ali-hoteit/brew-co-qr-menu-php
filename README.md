@@ -2,7 +2,7 @@
 
 A full-stack Native PHP + MySQL digital coffee shop menu and management dashboard built for the **VioletPro Virtual Work Experience (December 2026 — Task 2)**.
 
-Customers view a responsive QR menu backed live by MySQL, while administrators manage categories, menu items, availability toggles, and image uploads from a clean Pure-CSS admin panel.
+Customers view a responsive QR menu backed live by MySQL, while authenticated administrators sign in to manage categories, menu items, availability toggles, image uploads, and their admin profile from a clean Pure-CSS admin panel.
 
 ---
 
@@ -18,6 +18,12 @@ Customers view a responsive QR menu backed live by MySQL, while administrators m
   - Clean empty-state fallback message when no active menu items exist.
 
 ### Admin Dashboard & Management (`/admin/`)
+- **Admin Authentication (`admin/login.php`, `admin/logout.php`):**
+  - Session-based login protecting all `/admin/*` management routes while keeping the customer menu (`index.php`) public.
+  - Secure `POST` + CSRF logout endpoint clearing session data and expiring session cookies cleanly.
+- **Edit Profile (`admin/profile.php`):**
+  - Update the logged-in admin's name and unique email address with immediate topbar session sync.
+  - Optional password change requiring current password verification (`password_verify()`), `>= 8`-character confirmation, and `password_hash()` storage (leaving password fields blank preserves the existing hash).
 - **Live KPI Dashboard (`admin/index.php`):** Displays 4 real-time MySQL metrics (`Total Categories`, `Active Categories`, `Total Items`, `Active Items`) plus Quick Actions.
 - **Categories Management (`admin/categories.php`, `admin/category-form.php`):**
   - Table listing all categories (active & inactive) with icon previews and live `LEFT JOIN` item counts.
@@ -45,6 +51,7 @@ Customers view a responsive QR menu backed live by MySQL, while administrators m
 
 ## Security & Engineering Practices
 
+- **Session Authentication & Password Security:** Bcrypt hashing (`password_hash()` / `password_verify()`), `HttpOnly` + `SameSite=Lax` session cookies, `session_regenerate_id(true)` on login and password change, `POST` + CSRF logout, and session-scoped profile updates (`$_SESSION['admin']['id']`).
 - **SQL Injection Prevention:** PDO prepared statements (`prepare()` / `execute()`) for every parameterized query and mutation.
 - **XSS Prevention:** Strict output escaping (`e()` wrapping `htmlspecialchars(..., ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')`) on every database value rendered in HTML.
 - **CSRF Protection & PRG Pattern:** Every state-changing action (create, update, toggle active, delete) runs over `POST`, verifies session CSRF tokens (`random_bytes()` + `hash_equals()`), and follows Post/Redirect/Get (`redirect()` + `exit`) with one-time flash banners.
@@ -62,6 +69,9 @@ brew-co-system/
 ├── index.php                     # Public dynamic QR menu
 ├── admin/
 │   ├── index.php                 # Admin KPI Dashboard
+│   ├── login.php                 # Admin session login page
+│   ├── logout.php                # Admin logout endpoint (POST + CSRF)
+│   ├── profile.php               # Edit logged-in admin details & password
 │   ├── categories.php            # Categories list, toggle active & protected delete
 │   ├── category-form.php         # Add / Edit category form
 │   ├── items.php                 # Items list, category filter, toggle active & delete
@@ -80,12 +90,12 @@ brew-co-system/
 │   └── database.php              # PDO MySQL connection
 ├── css/
 │   ├── menu.css                  # Customer QR menu responsive styles
-│   └── admin.css                 # Admin panel responsive styles
+│   └── admin.css                 # Admin panel & login responsive styles
 ├── database/
-│   └── schema.sql                # Schema (categories + items) & Brew Co. seed data
+│   └── schema.sql                # Schema (users + categories + items) & Brew Co. seed data
 └── includes/
-    ├── helpers.php               # e(), icons, session, CSRF, flash, redirect, upload helpers
-    ├── admin-header.php          # Shared admin sidebar, topbar & flash banner
+    ├── helpers.php               # e(), icons, session, auth, CSRF, flash, redirect, upload helpers
+    ├── admin-header.php          # Shared admin sidebar, user/logout topbar & flash banner
     └── admin-footer.php          # Shared admin footer closing tags
 ```
 
@@ -107,7 +117,7 @@ brew-co-system/
 3. **Import the database schema & seed data:**
    - Open `http://localhost/phpmyadmin`.
    - Click **Import**, select `database/schema.sql`, and click **Go**.
-   - Confirm `brew_co_menu` is created with `3` categories and `5` seeded items.
+   - Confirm `brew_co_menu` is created with `1` seeded admin user, `3` categories, and `5` seeded items.
 4. **Check database configuration:**
    - Open `config/database.php` and verify the defaults match your local MySQL setup (`127.0.0.1`, port `3306`, database `brew_co_menu`, user `root`, empty password).
 5. **Run the PHP development server** directly from the project root:
@@ -116,4 +126,7 @@ brew-co-system/
    ```
 6. **Open in your browser:**
    - **Customer QR Menu:** `http://localhost:8000`
-   - **Admin Dashboard:** `http://localhost:8000/admin/index.php`
+   - **Admin Login / Dashboard:** `http://localhost:8000/admin/login.php` *(or `http://localhost:8000/admin/index.php`)*
+   - **Default Demo Admin Credentials:**
+     - **Email:** `admin@brewco.com`
+     - **Password:** `admin123` *(can be changed anytime inside **Edit Profile**)*

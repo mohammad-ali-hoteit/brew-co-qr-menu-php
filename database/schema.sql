@@ -4,6 +4,15 @@ CREATE DATABASE IF NOT EXISTS brew_co_menu
 
 USE brew_co_menu;
 
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS categories (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
@@ -41,3 +50,6 @@ INSERT INTO items (category_id, name, description, price, image_path, is_active)
     (1, 'Americano', 'Espresso with hot water.', 2.50, 'assets/images/americano.jpg', 1),
     (2, 'Matcha Latte', 'Smooth matcha with steamed milk.', 3.90, 'assets/images/matcha-latte.jpg', 1),
     (3, 'Chocolate Cookie', 'Classic cookie with chocolate chips.', 1.80, 'assets/images/chocolate-cookie.jpg', 1);
+
+INSERT INTO users (name, email, password_hash) VALUES
+    ('Brew Co. Admin', 'admin@brewco.com', '$2y$10$jGyJGRXd8gV3VEmgQrYzquOKjZOExEzzpUcf/dN1/9izkWOOCHzTO');

@@ -18,6 +18,12 @@ function renderCategoryIcon(string $iconKey): string {
 
 function ensureSessionStarted(): void {
     if (session_status() === PHP_SESSION_NONE) {
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path' => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
         session_start();
     }
 }
@@ -153,5 +159,59 @@ function deleteUploadedImage(string $imagePath): void {
 
     if (is_file($fullPath)) {
         @unlink($fullPath);
+    }
+}
+
+function currentAdmin(): ?array {
+    ensureSessionStarted();
+    $admin = $_SESSION['admin'] ?? null;
+    if (is_array($admin) && 
+        isset($admin['id'], $admin['name'], $admin['email']) &&
+        (int) $admin['id'] > 0) 
+    {
+        return $admin;
+    } else {
+        return null;
+    }
+}
+
+function loginAdmin(array $user): void {
+    ensureSessionStarted();
+    session_regenerate_id(true);
+
+    $_SESSION['admin'] = [
+        'id' => (int) $user['id'],
+        'name' => (string) $user['name'],
+        'email' => (string) $user['email']
+    ];
+}
+
+function logoutAdmin(): void {
+    ensureSessionStarted();
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+
+    session_destroy();
+}
+
+function requireAdminAuth(): array {
+    $admin = currentAdmin();
+    if ($admin === null) {
+        setFlash('error', 'Please log in to access the admin panel.');
+        redirect('/admin/login.php');
+    }
+    else {
+        return $admin;
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
+requireAdminAuth();
+
 $allowedIcons = [
     'coffee' => 'Coffee Cup',
     'cup-soda' => 'Cold Drink / Cup',
